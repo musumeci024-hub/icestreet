@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ICE Streetwear - Premium Edition</title>
+    
+    <!-- Caricamento Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Caricamento Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+    <style>
+        /* Imposta il font Inter e un fallback */
+        html, body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            /* AGGIORNATO: DEVI SALVARE L'IMMAGINE "Icepr.jpg" NELLA STESSA CARPETTA DEL FILE HTML. */
+            background-image: url('Icepr.jpg'); 
+            background-size: cover;
+            background-attachment: fixed; 
+            background-position: center;
+        }
+
+        /* Classe per l'effetto Glassmorphism */
+        .glass-effect {
+            background-color: rgba(255, 255, 255, 0.85); /* 85% opacity */
+            backdrop-filter: blur(16px) saturate(180%);
+            -webkit-backdrop-filter: blur(16px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+        }
+        
+        /* Ombra per il testo cubitale */
+        .text-shadow {
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+        }
+
+        /* Stile base delle carte */
+        .card-glass-effect {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.85) 0%, rgba(200, 230, 255, 0.75) 100%);
+            transition: opacity 300ms, transform 300ms, box-shadow 300ms;
+            opacity: 0;
+            transform: translateY(-40px);
+            @apply glass-effect;
+        }
+
+        /* Classe di utilità per l'interazione (Hover) */
+        .card-hover-effect {
+            cursor: pointer;
+        }
+
+        /* STATO HOVER: Effetto Ingrandimento (PERSISTENTE) */
+        .card-hover-effect:hover {
+            transform: scale(1.03); 
+            box-shadow: 0 10px 40px 0 rgba(31, 38, 135, 0.5); /* Ombra più intensa all'hover */
+        }
+        
+        /* Classe per lo stato finale: visibile e in posizione */
+        .card-animate {
+            opacity: 1;
+            transform: translateY(0);
+            transition-delay: 0ms !important; 
+        }
+        
+        /* Icona menu "spezzata" */
+        .broken-circle {
+            border: 2px solid rgba(255, 255, 255, 0.5); 
+        }
+
+        /* ------------------------------------- */
+        /* ANIMAZIONI & MODALE PRODOTTO             */
+        /* ------------------------------------- */
+        
+        /* * NUOVE ANIMAZIONI DI INGRESSO (SOLO ALL'INIZIO) 
+         */
+        /* 1. Schede Prodotto: Dall'alto verso il basso (con opacità) */
+        @keyframes slideInFromTop {
+            0% { opacity: 0; transform: translateY(-100px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        .animate-initial-card-in {
+            animation: slideInFromTop 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards; /* Curva 'ease-out' */
+        }
+        
+        /* 2. Icone Sinistra: Da sinistra a destra */
+        @keyframes slideInFromLeft {
+            0% { opacity: 0; transform: translateX(-100px); }
+            100% { opacity: 1; transform: translateX(0); }
+        }
+        .animate-initial-icon-left {
+            animation: slideInFromLeft 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+        }
+
+        /* 3. Icone Destra: Da destra a sinistra */
+        @keyframes slideInFromRight {
+            0% { opacity: 0; transform: translateX(100px); }
+            100% { opacity: 1; transform: translateX(0); }
+        }
+        .animate-initial-icon-right {
+            animation: slideInFromRight 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+        }
+        
+        /* * ANIMAZIONI DI TRANSIZIONE (GIÀ PRESENTI - NON MODIFICATE) 
+         */
+        
+        /* Animazione ICONE SINISTRA (spostamento verso sinistra) */
+        @keyframes iconOutLeft {
+            0% { opacity: 1; transform: translateX(0); }
+            100% { opacity: 0; transform: translateX(-100vw); } 
+        }
+        .animate-icon-out-left {
+            animation: iconOutLeft 0.5s ease-in-out forwards;
+            pointer-events: none;
+        }
+        
+        /* Animazione ICONE DESTRA (spostamento verso destra) */
+        @keyframes iconOutRight {
+            0% { opacity: 1; transform: translateX(0); }
+            100% { opacity: 0; transform: translateX(100vw); } 
+        }
+        .animate-icon-out-right {
+            animation: iconOutRight 0.5s ease-in-out forwards;
+            pointer-events: none;
+        }
+
+
+        /* Animazione SCHEDE PRODOTTO (risucchio al centro) */
+        @keyframes cardSuckIn {
+            0% { opacity: 1; transform: scale(1) translateY(0); }
+            100% { opacity: 0; transform: scale(0.2) translateY(50px); } 
+        }
+        .animate-card-suck-in {
+            animation: cardSuckIn 0.5s ease-in-out forwards;
+        }
+
+        /* Animazione SCHEDE INGRESSO (scivolamento da destra) */
+        @keyframes cardSlideIn {
+            0% { opacity: 0; transform: translateX(100%); }
+            100% { opacity: 1; transform: translateX(0); } 
+        }
+        .animate-card-slide-in {
+            animation: cardSlideIn 0.5s ease-out forwards; 
+        }
+        
+        /* Stili per il modale a schermo intero */
+        #product-detail-modal {
+            transition: opacity 300ms, transform 300ms;
+            opacity: 0;
+            transform: scale(0.8);
+            pointer-events: none;
+            overflow-y: auto; 
+            z-index: 50; 
+        }
+        #product-detail-modal.active {
+            opacity: 1;
+            transform: scale(1);
+            pointer-events: auto;
+        }
+        
+        /* Stile per i pallini colore */
+        .color-dot {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: border-color 0.2s, transform 0.2s;
+        }
+        .color-dot:hover {
+            transform: scale(1.1);
+        }
+        .color-dot.selected {
+            border-color: #3B82F6; /* Bordo blu quando selezionato */
+        }
+
+        /* Stile per le taglie */
+        .size-button {
+            border: 2px solid #D1D5DB; 
+            background-color: white;
+            color: #1F2937; 
+            transition: background-color 0.2s, border-color 0.2s;
+        }
+        .size-button.selected {
+            background-color: #3B82F6;
+            border-color: #3B82F6;
+            color: white;
+            font-weight: 600;
+        }
+        .size-button:hover:not(.selected) {
+            border-color: #9CA3AF; 
+        }
+        
+        /* Stile specifico per allineamento nel modale Dettaglio */
+        .modal-content-grid {
+            /* Utilizzo della griglia per allineare l'immagine a destra del testo principale su desktop */
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem; /* 6 (24px) */
+        }
+        @media (min-width: 768px) { /* md breakpoint */
+            .modal-content-grid {
+                grid-template-columns: 2fr 3fr; /* 40% testo, 60% immagine */
+            }
+        }
+        
+        /* NUOVO: Stile per il riquadro prezzo/carrello in alto a destra */
+        .price-cart-box {
+            @apply flex justify-between items-center bg-blue-50/70 border border-blue-200/50 rounded-xl p-4 md:p-6 shadow-md;
+        }
+        
+    </style>
+</head>
+<body class="text-white">
+
+    <!-- Modale Sidebar Categorie (Omesso per brevità) -->
+    <!-- ... -->
+    <div id="category-modal" class="hidden fixed inset-0 z-40 bg-black/50 transition-opacity duration-300 backdrop-blur-sm" onclick="closeCategorySidebar()">
+        <div id="category-content" class="w-64 h-full bg-white glass-effect rounded-r-3xl p-6 shadow-2xl transition-transform duration-300 transform -translate-x-full" onclick="event.stopPropagation()">
+            <h2 class="text-2xl font-bold mb-6 text-gray-800 flex items-center">
+                <i data-lucide="boxes" class="w-6 h-6 mr-2"></i>
+                Categorie
+            </h2>
+            <ul class="space-y-2 text-gray-700">
+                <!-- Esempio di Categorie (non funzionali per il filtro) -->
+                <li><a href="#" class="block p-3 rounded-xl hover:bg-gray-100 transition-colors flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        class="w-4 h-4 mr-2 text-gray-700">
+                         <path d="M8 4a4 4 0 0 1 8 0v2l3 2v12H5V8l3-2V4z"/>
+                         <path d="M9 10v7m6-7v7"/>
+                         <path d="M8 6a4 4 0 0 1 8 0"/>
+                    </svg>
+                    Felpe
+                </a></li>
+                <li><a href="#" class="block p-3 rounded-xl hover:bg-gray-100 transition-colors flex items-center">
+                    <i data-lucide="shirt" class="w-4 h-4 mr-2"></i> T-shirt
+                </a></li>
+                <li><a href="#" class="block p-3 rounded-xl hover:bg-gray-100 transition-colors flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 mr-2 text-gray-700"><path d="M5 6l3-2h8l3 2v14H5V6z"/><path d="M12 4L9 10"/><path d="M12 4L15 10"/><path d="M12 4v16"/><path d="M7 15h3"/><path d="M14 15h3"/></svg>
+                    Giacche
+                </a></li>
+                <li><a href="#" class="block p-3 rounded-xl hover:bg-gray-100 transition-colors flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        class="w-4 h-4 mr-2 text-gray-700">
+                        <path d="M8 3h8l1 9v9h-3v-7h-4v7H7v-9l1-9z"/> 
+                        <path d="M9 6h6"/>
+                    </svg>
+                    Pantatuta
+                </a></li>
+                <li><a href="#" class="block p-3 rounded-xl hover:bg-gray-100 transition-colors flex items-center">
+                    <i data-lucide="pocket" class="w-4 h-4 mr-2"></i> Cargo
+                </a></li>
+            </ul>
+        </div>
+    </div>
+    
+    <!-- Modale Sidebar Menu (Omesso per brevità) -->
+    <!-- ... -->
+    <div id="sidebar-modal" class="hidden fixed inset-0 z-40 bg-black/50 transition-opacity duration-300 backdrop-blur-sm" onclick="closeSidebar()">
+        <div id="sidebar-content" class="w-64 h-full bg-white glass-effect rounded-r-3xl p-6 shadow-2xl transition-transform duration-300 transform -translate-x-full" onclick="event.stopPropagation()">
+            <h2 class="text-2xl font-bold mb-6 text-gray-800">Menu Principale</h2>
+            <ul class="space-y-4 text-gray-700">
+                <li><a href="#" class="block p-3 rounded-xl hover:bg-blue-100 transition-colors">Assistenza Clienti</a></li>
+                <li><a href="#" class="block p-3 rounded-xl hover:bg-blue-100 transition-colors">Tracciamento Ordini</a></li>
+                <li><a href="#" class="block p-3 rounded-xl hover:bg-blue-100 hover:text-blue-600 transition-colors font-semibold">Accedi / Registrati</a></li>
+            </ul>
+        </div>
+    </div>
+    
+    <!-- Titolo Principale Fisso -->
+    <h1 id="main-title" class="fixed left-1/2 -translate-x-1/2 top-4 md:top-6 lg:top-8 z-50 font-extrabold tracking-widest text-shadow 
+               text-4xl md:text-5xl lg:text-7xl uppercase text-white/95 text-center
+               transition-all duration-200 ease-in-out"> 
+        ICE STREET
+    </h1>
+
+    <!-- Contenitore Icone Fisse (Menù, Carrello, ecc.) -->
+    <div id="fixed-icon-container" class="fixed top-4 left-0 right-0 z-30 px-4 md:px-8 pointer-events-none">
+        <div class="flex justify-between items-start w-full">
+            
+            <!-- Icone a Sinistra (Categoria, Menu) -->
+            <!-- AGGIUNTA CLASSE DI OPACITÀ INIZIALE E CLASSE ANIMAZIONE -->
+            <div id="icon-group-left" class="flex flex-col space-y-2 pointer-events-auto opacity-0">
+                
+                <div class="flex items-center">
+                    <div id="icon-category" onclick="openCategorySidebar()" class="glass-effect w-12 h-12 md:w-14 md:h-14 rounded-full flex items-center justify-center cursor-pointer hover:shadow-xl transition-shadow text-blue-500 hover:text-blue-700">
+                        <i data-lucide="shirt" class="w-6 h-6 md:w-7 md:h-7"></i>
+                    </div>
+                </div>
+
+                
+                <div id="icon-menu" onclick="openSidebar()" class="glass-effect broken-circle w-12 h-12 md:w-14 md:h-14 rounded-full flex items-center justify-center cursor-pointer mt-2 hover:shadow-xl transition-shadow text-blue-500 hover:text-blue-700">
+                    <i data-lucide="menu" class="w-6 h-6 md:w-7 md:h-7"></i>
+                </div>
+            </div>
+
+            <!-- Icone a Destra (Carrello, Preferiti, Cerca) -->
+            <!-- AGGIUNTA CLASSE DI OPACITÀ INIZIALE E CLASSE ANIMAZIONE -->
+            <div id="icon-group-right" class="flex flex-col space-y-2 items-end pointer-events-auto opacity-0">
+                <div class="flex space-x-3 md:space-x-5">
+                    
+                    <!-- Carrello -->
+                    <div id="icon-bag" class="glass-effect w-12 h-12 md:w-14 md:h-14 rounded-full flex items-center justify-center cursor-pointer hover:shadow-xl transition-shadow relative overflow-hidden">
+                        <i id="cart-icon" data-lucide="shopping-bag" class="w-6 h-6 md:w-7 md:h-7 relative z-10 text-blue-500 transition-colors duration-500"></i>
+                    </div>
+                    
+                    <!-- Preferiti -->
+                    <div id="icon-star" class="glass-effect w-12 h-12 md:w-14 md:h-14 rounded-full flex items-center justify-center cursor-pointer hover:shadow-xl transition-shadow text-blue-500 hover:text-blue-700">
+                        <i data-lucide="star" class="w-6 h-6 md:w-7 md:h-7"></i>
+                    </div>
+                    
+                    <!-- Cerca -->
+                    <div id="icon-search" class="glass-effect w-12 h-12 md:w-14 md:h-14 rounded-full flex items-center justify-center cursor-pointer hover:shadow-xl transition-shadow text-blue-500 hover:text-blue-700">
+                        <i data-lucide="search" class="w-6 h-6 md:w-7 md:h-7"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    
+    <!-- Spaziatura per l'header fisso -->
+    <header class="z-20 p-4 pt-2 md:p-8 md:pt-4 flex flex-col items-center w-full relative"> 
+        <div class="h-28 md:h-32"></div> 
+    </header>
+
+    <!-- Contenuto Principale: Griglia Prodotti -->
+    <main class="p-4 md:p-8 pt-0 md:pt-0"> 
+        
+        <div id="product-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+            <!-- I prodotti vengono iniettati qui dal JavaScript -->
+        </div>
+        
+        <!-- Pulsante Carica Altri -->
+        <div id="load-more-container" class="flex justify-center my-12">
+            
+            <button id="load-more-button" onclick="loadFullCatalog()" class="glass-effect w-20 h-20 md:w-24 md:h-24 rounded-full flex items-center justify-center cursor-pointer text-blue-500 hover:shadow-2xl transition-all duration-300 hover:bg-white/95 transition-transform">
+                
+                <svg id="load-more-icon" width="40" height="40" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-12 h-12 md:w-14 md:h-14">
+                    
+                    <path id="load-more-path" d="M8 6V18L18 12L8 6Z" 
+                          fill="#3B82F6" 
+                          stroke="#3B82F6" 
+                          stroke-width="1" 
+                          stroke-linejoin="round" 
+                          stroke-linecap="round"/>
+                </svg>
+            </button>
+        </div>
+
+        
+        <div class="h-px w-full bg-white opacity-90 rounded-full mb-8"></div>
+    </main>
+    
+    <!-- Modale Dettaglio Prodotto a Schermo Intero (Omesso per brevità) -->
+    <!-- ... -->
+    <div id="product-detail-modal" class="fixed inset-0 bg-black/50 transition-all duration-300 flex justify-center items-center">
+        
+        <div id="product-detail-content" class="w-full max-w-5xl h-full glass-effect rounded-none md:rounded-3xl p-4 md:p-8 relative overflow-y-auto">
+            
+            <!-- Pulsante di Chiusura -->
+            <button onclick="closeProductModal()" class="absolute top-4 right-4 md:top-8 md:right-8 z-30 p-2 rounded-full glass-effect text-gray-800 hover:text-red-500 transition-colors">
+                <i data-lucide="x" class="w-6 h-6"></i>
+            </button>
+
+            <!-- Area Contenuto Modale -->
+            <div id="modal-content-area" class="flex flex-col h-full pt-4 md:pt-0 text-gray-800">
+                
+                <h2 id="modal-product-name" class="text-3xl font-extrabold mb-4 pt-4 md:pt-0">Nome Prodotto Dinamico</h2>
+                
+                <div class="modal-content-grid">
+                    
+                    <!-- 1. Colonna di Sinistra (Dettagli, Colore, Taglia) -->
+                    <div class="order-2 md:order-1 flex flex-col space-y-6">
+                        
+                        <!-- Descrizione e Prezzo (IN ALTO) -->
+                        <div class="flex flex-col">
+                            
+                            <!-- Spostato sopra: Selettore Colore -->
+                            <div class="mb-4">
+                                <h4 class="text-lg font-semibold text-gray-800 mb-2 flex items-center">
+                                    <i data-lucide="palette" class="w-5 h-5 mr-2 text-blue-500"></i>
+                                    Colore
+                                </h4>
+                                <div id="color-selector" class="flex space-x-3">
+                                    <div class="color-dot bg-red-600" data-color="Rosso" onclick="selectColor(this)"></div>
+                                    <div class="color-dot bg-gray-900 selected" data-color="Nero" onclick="selectColor(this)"></div>
+                                    <div class="color-dot bg-gray-400" data-color="Grigio" onclick="selectColor(this)"></div>
+                                    <div class="color-dot bg-white border border-gray-300" data-color="Bianco" onclick="selectColor(this)"></div>
+                                </div>
+                            </div>
+                            
+                            <!-- Spostato sopra: Selettore Taglia -->
+                            <div class="mb-6">
+                                <h4 class="text-lg font-semibold text-gray-800 mb-2 flex items-center">
+                                    <i data-lucide="maximize" class="w-5 h-5 mr-2 text-blue-500"></i>
+                                    Taglia
+                                </h4>
+                                <div id="size-selector" class="flex space-x-3">
+                                    <button class="size-button py-2 px-4 rounded-full text-sm selected" data-size="S" onclick="selectSize(this)">S</button>
+                                    <button class="size-button py-2 px-4 rounded-full text-sm" data-size="M" onclick="selectSize(this)">M</button>
+                                    <button class="size-button py-2 px-4 rounded-full text-sm" data-size="L" onclick="selectSize(this)">L</button>
+                                    <button class="size-button py-2 px-4 rounded-full text-sm" data-size="XL" onclick="selectSize(this)">XL</button>
+                                </div>
+                            </div>
+
+                            <!-- NUOVO: Riquadro Prezzo e Aggiungi al Carrello (molto visibile) -->
+                            <div class="price-cart-box border-t border-b md:border-none pt-4 pb-4 mt-2 md:mt-0">
+                                <span id="modal-product-price" class="text-4xl font-extrabold text-blue-600">69.99€</span>
+                                    
+                                <button id="add-to-cart-button" onclick="addToCart(this)" class="text-lg font-bold py-3 px-8 rounded-full bg-blue-500 text-white hover:bg-blue-600 transition-colors shadow-xl">
+                                    Aggiungi al Carrello
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Descrizione (SPOSTATA QUI SOTTO) -->
+                        <div class="mb-6"> 
+                            <h3 class="text-xl font-bold mb-3 text-gray-800 flex items-center">
+                                <i data-lucide="list-collapse" class="w-5 h-5 mr-2 text-blue-500"></i>
+                                Descrizione Prodotto
+                            </h3>
+                            <p id="modal-product-description" class="text-base text-gray-600 font-medium leading-relaxed">Descrizione breve del prodotto (più visibile ora).</p>
+                        </div>
+                        
+                        <!-- Dettagli Tecnici (LASCIATI QUI) -->
+                        <div class="mb-4">
+                            <h3 class="text-xl font-bold mb-3 text-gray-800 flex items-center">
+                                <i data-lucide="info" class="w-5 h-5 mr-2 text-blue-500"></i>
+                                Dettagli Tecnici & Cura
+                            </h3>
+                            <ul class="text-gray-700 space-y-2 text-sm pl-4 list-disc">
+                                <li>**Tessuto:** Misto cotone organico (70%) e poliestere tecnico (30%). Materiali sostenibili e duraturi.</li>
+                                <li>**Vestibilità:** Oversize, con spalle cadenti e finiture rinforzate per un look moderno.</li>
+                                <li>**Manutenzione:** Lavare a 30°C in ciclo delicato, non candeggiare. Non stirare direttamente sulla stampa.</li>
+                                <li>**Etica:** Prodotto in stabilimenti certificati con utilizzo di energia rinnovabile.</li>
+                                <li>**Stampa:** Stampa serigrafica ad alta resistenza in rilievo 3D.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <!-- 2. Colonna di Destra (Carosello Immagini) -->
+                    <div class="order-1 md:order-2">
+                         <!-- Carosello Immagini (Slot) -->
+                        <div id="image-carousel" class="relative w-full h-80 md:h-96 bg-gray-200 rounded-2xl flex items-center justify-center overflow-hidden mb-6 shadow-xl">
+                            <div class="text-xl text-gray-700 font-semibold">Carosello 5 Immagini</div>
+                            
+                            <button class="absolute left-3 top-1/2 transform -translate-y-1/2 p-2 bg-black/30 rounded-full text-white hover:bg-black/50 transition-colors z-10">
+                                <i data-lucide="chevron-left" class="w-6 h-6"></i>
+                            </button>
+                            <button class="absolute right-3 top-1/2 transform -translate-y-1/2 p-2 bg-black/30 rounded-full text-white hover:bg-black/50 transition-colors z-10">
+                                <i data-lucide="chevron-right" class="w-6 h-6"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Footer del Modale (Spedizione) -->
+                <div class="flex items-center p-4 rounded-xl bg-blue-50/70 border border-blue-200/50 mt-auto mb-4 text-gray-700">
+                    <i data-lucide="truck" class="w-7 h-7 mr-4 text-blue-600"></i>
+                    <span class="text-base font-medium">Spedizione Standard: Arriva entro 4-6 giorni lavorativi. Tracciamento in tempo reale disponibile.</span>
+                </div>
+
+            </div>
+            
+        </div>
+    </div>
+
+
+    <!-- Footer -->
+    <footer class="w-full bg-gray-900/90 py-6"> 
+        <div class="container mx-auto px-4 md:px-8 flex justify-end items-center space-x-6"> 
+            
+            <a href="#" target="_blank">
+                <svg xmlns="http://www.w3.org/2000/svg" class="social-logo w-9 h-9 text-white/90 hover:text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="20" height="20" x="2" y="2" rx="5" ry="5"/>
+                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
+                    <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/>
+                </svg>
+            </a>
+            
+            
+            <a href="#" target="_blank">
+                <svg xmlns="http://www.w3.org/2000/svg" class="social-logo w-9 h-9 text-white/90 hover:text-white" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M21 3H3C1.895 3 1 3.895 1 5v14c0 1.105.895 2 2 2h18c1.105 0 2-.895 2-2V5c0-1.105-.895-2-2-2zM9 19c-1.105 0-2-.895-2-2v-4h2v4c0 1.105.895 2 2 2zm6-11c-.552 0-1-.448-1-1v-2h2v2c0 .552-.448 1-1 1zm-4 0c-.552 0-1-.448-1-1v-2h2v2c0 .552-.448 1-1 1zm8 8c-.552 0-1-.448-1-1v-4h2v4c0 .552-.448 1-1 1zm0-6h-2V7h2v3z"/>
+                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" fill="#00f2ea"/>
+                    <path d="M14 11.37A4 4 0 1 1 10.63 8 4 4 0 0 1 14 11.37z" fill="#fe2c55"/>
+                </svg>
+            </a>
+        </div>
+    </footer>
+    
+    <!-- RIMOZIONE: rimosso l'elemento #flying-dot e #cart-message-box -->
+
+
+    <script>
+        // Stato globale semplificato
+        const INITIAL_PRODUCT_COUNT = 30; 
+        const FULL_CATALOG_COUNT = 57; 
+        let currentViewState = 'initial'; 
+        
+        // Dati di base per i prodotti
+        const categoryIcons = {
+            'Felpa': 'hoodie', 
+            'T-Shirt': 'shirt',
+            'Giacca': 'shield', 
+            'Pantatuta': 'trousers', 
+            'Cargo': 'pocket' 
+        };
+        const categories = ['Felpa', 'T-Shirt', 'Giacca', 'Pantatuta', 'Cargo'];
+
+        function cleanAnimationClasses(card) {
+            card.classList.remove('animate-card-slide-in', 'animate-card-suck-in', 'animate-initial-card-in'); // AGGIUNTO 'animate-initial-card-in'
+            card.style.animationDelay = '';
+            card.style.animationName = '';
+            card.style.animationDuration = '';
+        }
+
+        function updateTitle(newText) {
+            const mainTitle = document.getElementById('main-title');
+            const transitionDuration = 200; 
+
+            if (!mainTitle || mainTitle.textContent === newText.toUpperCase()) return;
+
+            mainTitle.classList.add('opacity-0', 'scale-90', 'translate-y-[-20px]');
+
+            setTimeout(() => {
+                mainTitle.classList.remove('translate-y-[-20px]');
+                mainTitle.textContent = newText.toUpperCase();
+                
+                mainTitle.classList.remove('opacity-0', 'scale-90');
+            }, transitionDuration); 
+        }
+
+        function updateLoadMoreButton(state) {
+            const button = document.getElementById('load-more-button');
+            const svgPath = document.getElementById('load-more-path');
+            
+            button.classList.remove('rotate-180', 'hover:bg-red-100');
+            button.classList.add('hover:bg-white/95');
+            button.disabled = false;
+            button.style.cursor = 'pointer';
+
+            if (state === 'full') {
+                button.onclick = returnToInitialView;
+                button.classList.add('rotate-180', 'hover:bg-red-100'); 
+                button.classList.remove('hover:bg-white/95');
+                svgPath.setAttribute('d', 'M8 6V18L18 12L8 6Z');
+            } else { 
+                button.onclick = loadFullCatalog;
+                svgPath.setAttribute('d', 'M8 6V18L18 12L8 6Z'); 
+            }
+            currentViewState = state;
+        }
+
+        function renderProducts(count, animateType = 'none') {
+            const grid = document.getElementById('product-grid');
+            const products = [];
+            
+            if (animateType !== 'slide-in') { 
+                grid.innerHTML = ''; 
+            }
+
+            for (let i = 1; i <= count; i++) {
+                const category = categories[i % categories.length];
+                products.push({
+                    id: i, 
+                    name: `Prodotto ${i}`,
+                    description: `Felpa con cappuccio Oversize, tessuto tecnico e stampa 3D.`,
+                    longDescription: `Questa felpa Pro-Tech ICE offre il massimo comfort con uno stile inconfondibile. Perfetta per le serate fresche e le sessioni di allenamento, combina cotone biologico e fibre tecniche per resistenza e traspirabilità. La stampa è trattata per resistere a decine di lavaggi.`,
+                    price: (49.99 + (i % 5) * 10).toFixed(2),
+                    category: category,
+                    icon: categoryIcons[category]
+                });
+            }
+
+            products.forEach((productData, index) => {
+                const card = document.createElement('div');
+                
+                card.className = `card-glass-effect card-hover-effect rounded-2xl md:rounded-3xl p-3 md:p-4 cursor-pointer product-card`;
+                
+                card.onclick = () => openProductModal(productData);
+
+                if (animateType === 'slide-in') {
+                    // Animazione per l'ingresso dopo la transizione del catalogo
+                    card.classList.add('animate-card-slide-in');
+                    card.style.animationDelay = `${index * 30}ms`;
+                    
+                    card.addEventListener('animationend', function handler() {
+                        cleanAnimationClasses(card);
+                        card.classList.add('card-animate'); 
+                        card.removeEventListener('animationend', handler);
+                    });
+                } else if (animateType === 'initial') { 
+                    // NUOVO: Animazione per l'ingresso al caricamento del sito
+                    card.classList.add('animate-initial-card-in');
+                    card.style.animationDelay = `${index * 50}ms`; 
+                    
+                    card.addEventListener('animationend', function handler() {
+                        cleanAnimationClasses(card);
+                        card.classList.add('card-animate'); 
+                        card.removeEventListener('animationend', handler);
+                    });
+
+                } else {
+                    card.classList.add('card-animate');
+                    card.style.transitionDelay = `${index * 30}ms`;
+                }
+
+                card.innerHTML = `
+                    <!-- Slot Immagine Prodotto -->
+                    <div class="w-full aspect-square bg-gray-300 rounded-xl md:rounded-2xl flex items-center justify-center overflow-hidden">
+                        <i data-lucide="${productData.icon}" class="w-12 h-12 text-blue-500 opacity-60"></i>
+                        <span class="absolute text-xs text-gray-500 mt-20">${productData.category}</span>
+                    </div>
+                    
+                    <div class="mt-3 text-gray-800 relative">
+                        <!-- Nome e Prezzo -->
+                        <div class="flex justify-between items-center mb-1">
+                            <h3 class="font-bold text-sm md:text-lg truncate">${productData.name}</h3>
+                            <span class="text-blue-500 font-extrabold text-sm md:text-base ml-2">${productData.price}€</span>
+                        </div>
+                        
+                        <!-- Descrizione Breve -->
+                        <p class="text-xs md:text-sm text-gray-600 h-8 md:h-10 overflow-hidden">${productData.description}</p>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+            
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            }
+        }
+
+        // ... Funzioni Modale e Sidebar invariate (omesse per brevità) ...
+        function openProductModal(productData) {
+            const modal = document.getElementById('product-detail-modal');
+            const nameEl = document.getElementById('modal-product-name');
+            const descEl = document.getElementById('modal-product-description');
+            const priceEl = document.getElementById('modal-product-price');
+            
+            // Popolamento dinamico dei dati
+            nameEl.textContent = productData.name;
+            descEl.textContent = productData.longDescription;
+            priceEl.textContent = `${productData.price}€`;
+            
+            document.body.style.overflow = 'hidden';
+
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.add('active');
+            }, 10);
+            
+            updateTitle('DETTAGLIO PRODOTTO');
+            
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            }
+        }
+
+        function closeProductModal() {
+            const modal = document.getElementById('product-detail-modal');
+
+            modal.classList.remove('active');
+            
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                document.body.style.overflow = ''; 
+                
+                 if (currentViewState === 'initial') {
+                    updateTitle('ICE STREET');
+                } else {
+                    updateTitle('ALBUM COMPLETO');
+                }
+                
+            }, 300);
+        }
+        
+        // ------------------ LOGICA CARRELLO SEMPLIFICATA (Solo Log) ------------------
+
+        /**
+         * Funzione per l'azione Carrello, ora semplificata per il log.
+         * Rimosse tutte le animazioni complesse e la logica di conteggio.
+         */
+        function addToCart(buttonElement) {
+            const productName = document.getElementById('modal-product-name')?.textContent || 'Prodotto Sconosciuto';
+            console.log(`Prodotto "${productName}" aggiunto al carrello. (Funzionalità di carrello complessa disabilitata)`);
+            
+            // Feedback visivo sul bottone
+            buttonElement.classList.add('scale-95', 'opacity-70');
+            setTimeout(() => {
+                buttonElement.classList.remove('scale-95', 'opacity-70');
+            }, 100);
+        }
+
+        // ------------------ FUNZIONALITÀ MENU LATERALI ------------------
+
+        function selectColor(element) {
+            const selector = document.getElementById('color-selector');
+            selector.querySelectorAll('.color-dot').forEach(dot => {
+                dot.classList.remove('selected');
+            });
+            element.classList.add('selected');
+            console.log('Colore selezionato:', element.dataset.color);
+        }
+
+        function selectSize(element) {
+            const selector = document.getElementById('size-selector');
+            selector.querySelectorAll('.size-button').forEach(button => {
+                button.classList.remove('selected');
+            });
+            element.classList.add('selected');
+            console.log('Taglia selezionata:', element.dataset.size);
+        }
+
+
+        const sidebarModal = document.getElementById('sidebar-modal');
+        const sidebarContent = document.getElementById('sidebar-content');
+
+        function openSidebar() {
+            updateTitle('MENU');
+            sidebarModal.classList.remove('hidden');
+            setTimeout(() => {
+                sidebarModal.classList.add('opacity-100');
+                sidebarContent.classList.remove('-translate-x-full');
+            }, 10);
+        }
+
+        function closeSidebar() {
+            if (currentViewState === 'initial') {
+                updateTitle('ICE STREET');
+            } else {
+                updateTitle('ALBUM COMPLETO');
+            }
+
+            sidebarModal.classList.remove('opacity-100');
+            sidebarContent.classList.add('-translate-x-full');
+            setTimeout(() => {
+                sidebarModal.classList.add('hidden');
+            }, 300);
+        }
+        
+        const categoryModal = document.getElementById('category-modal');
+        const categoryContent = document.getElementById('category-content');
+
+        function openCategorySidebar() {
+            updateTitle('CATALOGO');
+            categoryModal.classList.remove('hidden');
+            setTimeout(() => {
+                categoryModal.classList.add('opacity-100');
+                categoryContent.classList.remove('-translate-x-full');
+            }, 10);
+        }
+
+        function closeCategorySidebar() {
+             if (currentViewState === 'initial') {
+                updateTitle('ICE STREET');
+            } else {
+                updateTitle('ALBUM COMPLETO');
+            }
+            categoryModal.classList.remove('opacity-100');
+            categoryContent.classList.add('-translate-x-full');
+            setTimeout(() => {
+                categoryModal.classList.add('hidden');
+            }, 300);
+        }
+        
+        // ------------------ LOGICHE DI TRANSIZIONE CATALOGO ------------------
+        
+        function loadFullCatalog() {
+            window.scrollTo(0, 0); // Porta la vista a inizio pagina
+            const button = document.getElementById('load-more-button');
+            const iconGroupLeft = document.getElementById('icon-group-left');
+            const iconGroupRight = document.getElementById('icon-group-right');
+            const cards = document.querySelectorAll('.product-card');
+            
+            // Rimuove le classi di animazione INIZIALE prima della transizione
+            iconGroupLeft.classList.remove('animate-initial-icon-left');
+            iconGroupRight.classList.remove('animate-initial-icon-right');
+            cards.forEach(card => card.classList.remove('animate-initial-card-in'));
+            
+            // Ripristina l'opacità e la posizione per far partire le animazioni OUT
+            iconGroupLeft.style.opacity = 1;
+            iconGroupRight.style.opacity = 1;
+            iconGroupLeft.style.transform = 'translateX(0)';
+            iconGroupRight.style.transform = 'translateX(0)';
+
+
+            button.disabled = true;
+            button.style.cursor = 'wait';
+            
+            updateTitle('ALBUM COMPLETO');
+
+            if (iconGroupLeft) { iconGroupLeft.classList.add('animate-icon-out-left'); }
+            if (iconGroupRight) { iconGroupRight.classList.add('animate-icon-out-right'); }
+            
+            cards.forEach(card => {
+                card.classList.remove('card-animate'); 
+                card.classList.add('animate-card-suck-in');
+            });
+
+            setTimeout(() => {
+                cards.forEach(card => card.remove());
+
+                // Usa 'slide-in' per l'ingresso dall'album completo
+                renderProducts(FULL_CATALOG_COUNT, 'slide-in');
+                
+                updateLoadMoreButton('full');
+                
+            }, 500); 
+        }
+
+        function returnToInitialView() {
+            window.scrollTo(0, 0); // Porta la vista a inizio pagina
+            const button = document.getElementById('load-more-button');
+            const iconGroupLeft = document.getElementById('icon-group-left');
+            const iconGroupRight = document.getElementById('icon-group-right');
+            const cards = document.querySelectorAll('.product-card');
+            
+            button.disabled = true;
+            button.style.cursor = 'wait';
+            
+            updateTitle('ICE STREET');
+
+            cards.forEach(card => {
+                card.classList.remove('card-animate'); 
+                card.classList.add('animate-card-suck-in');
+            });
+            
+            if (iconGroupLeft) { 
+                iconGroupLeft.classList.remove('animate-icon-out-left'); 
+                iconGroupLeft.style.opacity = 1; 
+                iconGroupLeft.style.transform = 'translateX(0)';
+            }
+            if (iconGroupRight) { 
+                iconGroupRight.classList.remove('animate-icon-out-right');
+                iconGroupRight.style.opacity = 1; 
+                iconGroupRight.style.transform = 'translateX(0)';
+            }
+
+            setTimeout(() => {
+                cards.forEach(card => card.remove());
+
+                // Usa 'slide-in' per il ritorno alla vista iniziale (come una transizione)
+                renderProducts(INITIAL_PRODUCT_COUNT, 'slide-in');
+                
+                updateLoadMoreButton('initial'); 
+                
+            }, 500);
+        }
+        
+        // --- Animazione di Ingresso Scaglionata delle Schede e Inizializzazione ---
+        window.onload = function() {
+            // 1. Renderizza i prodotti iniziali con l'animazione di INGRESSO NUOVA
+            renderProducts(INITIAL_PRODUCT_COUNT, 'initial');
+            
+            // 2. Applica l'animazione di ingresso alle icone
+            const iconGroupLeft = document.getElementById('icon-group-left');
+            const iconGroupRight = document.getElementById('icon-group-right');
+            
+            iconGroupLeft.classList.add('animate-initial-icon-left');
+            iconGroupRight.classList.add('animate-initial-icon-right');
+
+            // 3. Inizializza tutte le icone Lucide 
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            }
+            
+            // 4. Inizializza lo stato del pulsante
+            updateLoadMoreButton('initial');
+        }
+    </script>
+</body>
+</html>
